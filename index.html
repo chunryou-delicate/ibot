@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>i-SOBOT 동작 편집기</title>
+<meta name="description" content="i-SOBOT 로봇의 관절 17개로 자세를 만들고 이어 붙여 동작을 만드는 편집기">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <h1>i-SOBOT 동작 편집기</h1>
+  <label class="name"><span class="sr">동작 이름</span><input id="name" maxlength="60" autocomplete="off"></label>
+  <div class="tools">
+    <button id="undo" type="button" title="Ctrl+Z">되돌리기</button>
+    <button id="redo" type="button" title="Ctrl+Y">다시 하기</button>
+    <label class="pick"><span class="sr">예제 열기</span><select id="sample"><option value="">예제 열기</option></select></label>
+    <button id="new" type="button">새 동작</button>
+    <button id="open" type="button">파일 열기</button>
+    <button id="csv" type="button" title="초당 30줄, 관절 17개의 서보 값">CSV 내보내기</button>
+    <button id="save" type="button" class="main">파일 저장</button>
+    <input id="file" type="file" accept=".json,application/json" hidden>
+  </div>
+</header>
+
+<main>
+  <section class="stage" aria-label="로봇 미리보기">
+    <canvas id="view" aria-label="로봇 3D 미리보기. 끌어서 돌리고, 부위를 누르면 관절을 고릅니다."></canvas>
+    <p id="nogl" hidden>이 브라우저에서는 3D 미리보기를 쓸 수 없습니다. 나머지 기능은 그대로 쓸 수 있습니다.</p>
+    <div class="views" role="group" aria-label="보는 방향">
+      <button type="button" data-view="28,12">비스듬히</button>
+      <button type="button" data-view="0,4">앞</button>
+      <button type="button" data-view="90,4">옆</button>
+      <button type="button" data-view="0,85">위</button>
+      <button type="button" data-zoom="1.25" aria-label="확대">+</button>
+      <button type="button" data-zoom="0.8" aria-label="축소">−</button>
+    </div>
+    <div class="play">
+      <button id="play" type="button" class="main">재생</button>
+      <input id="seek" type="range" min="0" step="10" value="0" aria-label="재생 위치">
+      <output id="clock"></output>
+      <label class="check"><input id="loop" type="checkbox"> 반복</label>
+    </div>
+  </section>
+
+  <section class="joints" aria-label="관절">
+    <div class="row">
+      <h2 id="kfTitle"></h2>
+      <label class="check"><input id="both" type="checkbox" checked> 좌우 같이 움직이기</label>
+    </div>
+    <div class="row" id="poses" role="group" aria-label="기본 자세 넣기"></div>
+    <div id="sliders"></div>
+    <div class="row">
+      <button id="mirror" type="button">좌우 뒤집기</button>
+      <button id="copyL" type="button">왼쪽을 오른쪽에 복사</button>
+    </div>
+    <details id="calibBox">
+      <summary>실물 보정</summary>
+      <p>로봇이 화면과 반대로 움직이면 방향을 뒤집고, 128을 보냈을 때 T자에서 어긋난 만큼 영점을 맞춥니다. 저장된 동작은 바뀌지 않고 서보 값과 CSV에만 적용됩니다.</p>
+      <div id="calib"></div>
+      <button id="calibReset" type="button">보정 초기화</button>
+    </details>
+  </section>
+
+  <section class="line" aria-label="자세 순서">
+    <div class="row">
+      <h2>자세 순서</h2>
+      <button id="add" type="button" class="main">자세 추가</button>
+      <button id="left" type="button">앞으로 옮기기</button>
+      <button id="right" type="button">뒤로 옮기기</button>
+      <button id="del" type="button">삭제</button>
+    </div>
+    <ol id="cards"></ol>
+    <div class="row edit">
+      <label>자세 이름 <input id="label" maxlength="60" autocomplete="off"></label>
+      <label>이동 시간(초) <input id="move" type="number" min="0.1" max="10" step="0.1"></label>
+      <label>멈춤 시간(초) <input id="hold" type="number" min="0" max="10" step="0.1"></label>
+    </div>
+    <div id="warn" hidden><span id="warnText"></span> <button id="fix" type="button">시간 늘려 맞추기</button></div>
+  </section>
+</main>
+
+<p id="toast" role="status" aria-live="polite"></p>
+
+<script src="js/robot.js"></script>
+<script src="js/motion.js"></script>
+<script src="js/viewer.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
